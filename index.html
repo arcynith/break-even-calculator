@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Break-Even Calculator — Hitung Titik Impas Bisnis</title>
+    <meta
+      name="description"
+      content="Hitung Break-Even Point (BEP) bisnis Anda kapan mulai untung."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&family=Victor+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #fefcf9;
+        --card: #fff;
+        --ink: #292524;
+        --dim: #78716c;
+        --line: #d6d3d1;
+        --teal: #0d9488;
+        --teal-light: #f0fdfa;
+        --rose: #e11d48;
+        --amber: #d97706;
+        --font: "Urbanist", sans-serif;
+        --mono: "Victor Mono", monospace;
+        --space-sm: clamp(8px, 2vw, 16px);
+        --space-md: clamp(16px, 3vw, 24px);
+        --space-lg: clamp(24px, 4vw, 40px);
+        --space-xl: clamp(32px, 5vw, 60px);
+        --radius: 12px;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        font-size: clamp(14px, 1.6vw, 16px);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 clamp(16px, 5vw, 60px);
+      }
+
+      header {
+        padding: var(--space-lg) 0 var(--space-md);
+        text-align: center;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--teal);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      h1 {
+        font-size: clamp(26px, 5vw, 44px);
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      h1 span {
+        color: var(--teal);
+      }
+      .subtitle {
+        color: var(--dim);
+        font-size: clamp(13px, 1.4vw, 15px);
+        font-weight: 300;
+        margin-top: 4px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-md);
+        margin-bottom: var(--space-md);
+      }
+      .card-title {
+        font-size: clamp(14px, 1.6vw, 16px);
+        font-weight: 700;
+        margin-bottom: var(--space-md);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--teal);
+      }
+
+      .field {
+        margin-bottom: var(--space-md);
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--dim);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .field input {
+        width: 100%;
+        padding: 12px 14px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: clamp(16px, 1.8vw, 18px);
+        color: var(--ink);
+        outline: none;
+        min-height: 48px;
+      }
+      .field input:focus {
+        border-color: var(--teal);
+      }
+      .field-hint {
+        font-size: 11px;
+        color: var(--dim);
+        margin-top: 4px;
+        font-style: italic;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-sm);
+      }
+      @media (max-width: 480px) {
+        .field-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .btn-calc {
+        width: 100%;
+        padding: 16px;
+        background: var(--teal);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-family: var(--font);
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background 0.2s;
+      }
+      .btn-calc:hover {
+        background: #0f766e;
+      }
+
+      .results {
+        display: none;
+      }
+      .results.active {
+        display: block;
+      }
+
+      .result-hero {
+        text-align: center;
+        padding: var(--space-lg);
+        background: var(--teal-light);
+        border: 2px solid var(--teal);
+        border-radius: var(--radius);
+        margin-bottom: var(--space-md);
+      }
+      .rh-label {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+      }
+      .rh-value {
+        font-family: var(--mono);
+        font-size: clamp(28px, 6vw, 48px);
+        font-weight: 800;
+        color: var(--teal);
+      }
+      .rh-sub {
+        font-size: 13px;
+        color: var(--dim);
+        margin-top: 6px;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+        gap: var(--space-sm);
+        margin-bottom: var(--space-md);
+      }
+      .s-card {
+        padding: var(--space-md);
+        border-radius: var(--radius);
+        background: var(--card);
+        border: 1px solid var(--line);
+        text-align: center;
+      }
+      .sc-label {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--dim);
+        margin-bottom: 4px;
+      }
+      .sc-val {
+        font-family: var(--mono);
+        font-size: clamp(16px, 2.5vw, 22px);
+        font-weight: 700;
+      }
+
+      /* Chart */
+      .chart-section {
+        position: relative;
+        height: 300px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: var(--space-md);
+        margin-bottom: var(--space-md);
+        overflow: hidden;
+      }
+      .chart-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: var(--space-sm);
+        color: var(--teal);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chart-canvas {
+        position: relative;
+        height: 220px;
+        width: 100%;
+      }
+      .chart-canvas svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Table */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        margin-bottom: var(--space-md);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--mono);
+        font-size: clamp(11px, 1.2vw, 12px);
+        min-width: 400px;
+      }
+      thead {
+        background: var(--ink);
+        color: #fff;
+      }
+      th {
+        padding: 10px 12px;
+        text-align: right;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      th:first-child {
+        text-align: center;
+      }
+      td {
+        padding: 8px 12px;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+      }
+      td:first-child {
+        text-align: center;
+        color: var(--dim);
+      }
+      tbody tr:hover {
+        background: var(--teal-light);
+      }
+      .bep-row {
+        background: var(--teal-light) !important;
+        font-weight: 700;
+      }
+
+      footer {
+        padding: var(--space-lg) 0;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        font-size: 12px;
+        color: var(--dim);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="badge">
+          <i data-lucide="target" style="width: 12px; height: 12px"></i> PROJECT
+          #29 — FINANCE
+        </div>
+        <h1>Break-Even <span>Calculator</span></h1>
+        <p class="subtitle">Hitung kapan bisnis Anda mulai untung</p>
+      </header>
+
+      <div class="card">
+        <div class="card-title">
+          <i data-lucide="settings" style="width: 16px; height: 16px"></i> Data
+          Bisnis
+        </div>
+        <div class="field">
+          <label>Biaya Tetap / Bulan (Rp)</label
+          ><input
+            type="text"
+            id="fixedCost"
+            value="10.000.000"
+            inputmode="numeric"
+          />
+          <div class="field-hint">
+            Contoh: sewa, gaji tetap, listrik, internet
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Harga Jual / Unit (Rp)</label
+            ><input
+              type="text"
+              id="sellPrice"
+              value="50.000"
+              inputmode="numeric"
+            />
+          </div>
+          <div class="field">
+            <label>Biaya Variabel / Unit (Rp)</label
+            ><input
+              type="text"
+              id="varCost"
+              value="20.000"
+              inputmode="numeric"
+            />
+            <div class="field-hint">Bahan baku, packaging</div>
+          </div>
+        </div>
+        <button class="btn-calc" onclick="calculate()">
+          <i data-lucide="calculator" style="width: 18px; height: 18px"></i>
+          Hitung BEP
+        </button>
+      </div>
+
+      <div class="results" id="results">
+        <div class="result-hero">
+          <div class="rh-label">Break-Even Point</div>
+          <div class="rh-value" id="bepUnits">0 Unit</div>
+          <div class="rh-sub" id="bepRevenue">Revenue BEP: Rp 0</div>
+        </div>
+        <div class="summary">
+          <div class="s-card">
+            <div class="sc-label">Margin / Unit</div>
+            <div class="sc-val" id="margin" style="color: var(--teal)">
+              Rp 0
+            </div>
+          </div>
+          <div class="s-card">
+            <div class="sc-label">Margin %</div>
+            <div class="sc-val" id="marginPct" style="color: var(--amber)">
+              0%
+            </div>
+          </div>
+          <div class="s-card">
+            <div class="sc-label">Biaya Tetap</div>
+            <div class="sc-val" id="fixedDisp" style="color: var(--rose)">
+              Rp 0
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <i data-lucide="table-2" style="width: 16px; height: 16px"></i>
+            Simulasi per Volume
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unit</th>
+                  <th>Revenue</th>
+                  <th>Total Biaya</th>
+                  <th>Profit</th>
+                </tr>
+              </thead>
+              <tbody id="simBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        &copy; 2026 Break-Even Calculator &mdash; Untuk referensi perencanaan
+        bisnis.
+      </footer>
+    </div>
+    <script>
+      lucide.createIcons();
+      function fmtN(n) {
+        return Math.round(n).toLocaleString("id-ID");
+      }
+      function fmtRp(n) {
+        return "Rp " + fmtN(Math.abs(n));
+      }
+      function parseN(s) {
+        return parseInt(String(s).replace(/\D/g, ""), 10) || 0;
+      }
+      ["fixedCost", "sellPrice", "varCost"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          let v = e.target.value.replace(/\D/g, "");
+          e.target.value = v ? parseInt(v).toLocaleString("id-ID") : "";
+        });
+      });
+
+      function calculate() {
+        const fc = parseN(document.getElementById("fixedCost").value);
+        const sp = parseN(document.getElementById("sellPrice").value);
+        const vc = parseN(document.getElementById("varCost").value);
+
+        if (sp <= vc) {
+          alert("Harga jual harus lebih besar dari biaya variabel");
+          return;
+        }
+
+        const margin = sp - vc;
+        const bep = Math.ceil(fc / margin);
+        const bepRevenue = bep * sp;
+        const marginPct = (margin / sp) * 100;
+
+        document.getElementById("bepUnits").textContent = fmtN(bep) + " Unit";
+        document.getElementById("bepRevenue").textContent =
+          "Revenue BEP: " + fmtRp(bepRevenue);
+        document.getElementById("margin").textContent = fmtRp(margin);
+        document.getElementById("marginPct").textContent =
+          marginPct.toFixed(1) + "%";
+        document.getElementById("fixedDisp").textContent = fmtRp(fc);
+
+        // Simulation table
+        const steps = [];
+        const step = Math.max(1, Math.ceil(bep / 10));
+        for (let u = 0; u <= bep * 2; u += step) {
+          steps.push(u);
+        }
+        if (!steps.includes(bep)) steps.push(bep);
+        steps.sort((a, b) => a - b);
+
+        document.getElementById("simBody").innerHTML = steps
+          .map((u) => {
+            const rev = u * sp;
+            const tc = fc + u * vc;
+            const profit = rev - tc;
+            return `<tr class="${u === bep ? "bep-row" : ""}"><td>${fmtN(u)}${u === bep ? " ★" : ""}</td><td>${fmtRp(rev)}</td><td>${fmtRp(tc)}</td><td style="color:${profit >= 0 ? "var(--teal)" : "var(--rose)"}">${profit >= 0 ? "+" : ""}${fmtRp(profit)}</td></tr>`;
+          })
+          .join("");
+
+        document.getElementById("results").classList.add("active");
+      }
+
+      calculate();
+    </script>
+  </body>
+</html>
